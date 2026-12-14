@@ -1,40 +1,48 @@
+# IRCTC Rail & Multi-Transport Booking Platform
+
+A responsive Next.js App Router frontend for booking **Trains**, **Flights**, **Intercity Buses**, **Hotels**, **Metro Passes**, and **Train E-Catering**, paired with an operations **Admin Dashboard**, `localStorage` persistence, and client-side PDF e-ticket generation.
+
 ## Preview
 
 ![IRCTC Site Preview](./docs/preview.png)
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
-## Getting Started
-
-First, run the development server:
+## Quick Start
 
 ```bash
+git clone https://github.com/rathod-ramraj/Railway.git
+cd Railway
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> For full environment notes, architecture, route inventory, and Next.js 16 guidelines, see **[docs/SETUP.md](./docs/SETUP.md)**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Core Features
 
-## Learn More
+- **Multi-Modal Booking Flows:** Search-to-confirmation workflows for **Trains** (berth preferences & Tatkal quota), **Flights** (Saver/Flexi/Business tiers), **Buses** (interactive lower/upper deck seat selection), and **Hotels** (interactive room & meal plan selection).
+- **Railway Quick Services:** Functional pages for Live Running Status, PNR Status, Seat Availability matrix, Trains Between Stations, Live Station Board, Metro QR Passes, Tatkal Express Reservation, and In-Seat E-Catering.
+- **User Account & Wallet:** Login (Password / OTP `1234`), Registration, Saved Master Passengers, IRCTC E-Wallet top-ups & refunds, Unified My Bookings, Notifications center, and Ticket Cancellation with ₹0 fee refund simulation.
+- **Operations Admin Console (`/admin`):** 9-module management dashboard with live revenue analytics, Add/Edit/Delete CRUD modals, user/booking controls, and CSV report export.
+- **PDF E-Tickets:** Generate and download instant electronic reservation slips (`.pdf`) directly in the browser.
 
-To learn more about Next.js, take a look at the following resources:
+## Demo Quick Reference
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Demo User:** `rathodram` (1-click sign-in on `/login`, or OTP `1234`)
+- **Sample PNR:** `2418956320` (`IRCTC-241895`)
+- **Promo Codes:** `IRCTC15`, `FLAT45`, `RAIL100`, `HSBC15`, `HDFC700`, `BUS40`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Verification Commands
 
-## Deploy on Vercel
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Documentation & License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **[Setup & Architecture Guide](./docs/SETUP.md)** — Installation, folder tree, routes, and Next.js 16 conventions.
+- **[Design System Specification](./DESIGN.md)** — Complete typography, colors, spacing, shadows, progressive blur, and `SlidingPillTabs` animation rules.
+- **[License](./LICENSE)** — Proprietary — All Rights Reserved.
