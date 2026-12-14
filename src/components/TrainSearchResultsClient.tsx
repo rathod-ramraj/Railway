@@ -1,17 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   SEARCH_DATES,
-  TRAIN_LISTINGS,
   TRAIN_STATIONS,
-  type TrainClassFare,
-  type TrainListingItem,
 } from "@/data/travelData";
+import { usePlatformStore } from "@/lib/platformStore";
 import { SiteHeader } from "./SiteHeader";
 import { SlidingPillTabs } from "./SlidingPillTabs";
-import { BookingModal, useDialogModal, type BookingDraft } from "./ServiceDialogs";
+import { useDialogModal } from "./ServiceDialogs";
 
 interface FilterPanelProps {
   onlyAvailable: boolean;
@@ -280,6 +279,7 @@ function FilterPanelContent({
 
 export function TrainSearchResultsClient() {
   const searchParams = useSearchParams();
+  const { store } = usePlatformStore();
   const initialFrom = searchParams.get("from") || "Jawai Bandh (JWB)";
   const initialTo = searchParams.get("to") || "Bandra Terminus";
   const initialDate = Number(searchParams.get("date")) || 17;
@@ -298,7 +298,6 @@ export function TrainSearchResultsClient() {
   const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
   const [selectedStations, setSelectedStations] = useState<string[]>([]);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-  const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
   const [dropdown, setDropdown] = useState<"from" | "to" | null>(null);
 
   const mobileFilterDialogRef = useDialogModal(mobileFilterOpen, () =>
@@ -327,7 +326,7 @@ export function TrainSearchResultsClient() {
   };
 
   const filteredTrains = useMemo(() => {
-    return TRAIN_LISTINGS.map((train) => {
+    return store.admin.trains.map((train) => {
       const classes = train.classes.filter((cls) => {
         if (onlyAvailable && cls.status !== "Confirmed") return false;
         if (onlyAC && !cls.isAC) return false;
@@ -348,16 +347,7 @@ export function TrainSearchResultsClient() {
       }
       return train.classes.length > 0;
     });
-  }, [onlyAC, onlyAlternate, onlyAvailable, onlyTatkal, selectedClasses, selectedStations]);
-
-  const handleBookClass = (train: TrainListingItem, fare: TrainClassFare) => {
-    setBookingDraft({
-      title: `${train.name} (${fare.code})`,
-      subtitle: `${train.fromStation} (${train.departureTime}) -> ${train.toStation} (${train.arrivalTime}) • ${fare.availability}`,
-      price: fare.price,
-      badgeText: fare.status,
-    });
-  };
+  }, [store.admin.trains, onlyAC, onlyAlternate, onlyAvailable, onlyTatkal, selectedClasses, selectedStations]);
 
   const selectedDateLabel =
     SEARCH_DATES.find((d) => d.day === selectedDate)?.label || "Sat, 13 June";
@@ -601,32 +591,33 @@ export function TrainSearchResultsClient() {
               JUN
             </span>
 
-            <div className="flex flex-1 items-center gap-2 sm:gap-[10px] overflow-x-auto no-scrollbar py-0.5">
-              {SEARCH_DATES.map((d) => {
-                const isSelected = d.day === selectedDate;
-                return (
-                  <button
-                    key={d.day}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedDate(d.day)}
-                    className={`flex min-w-[66px] sm:min-w-[72px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[43px] px-4 py-3 text-center transition-colors cursor-pointer ${
-                      isSelected
-                        ? "border border-[#0072ed] bg-[#deefff] text-[#0072ed]"
-                        : "bg-[#f4f4f7] text-[#2b2b2b] hover:bg-[#e8e8ee]"
-                    }`}
-                  >
-                    <span className="text-[18px] font-medium leading-none">{d.day}</span>
-                    <span
-                      className={`text-[13px] font-medium ${
-                        isSelected ? "text-[#0072ed]" : "text-[#8b8b8b]"
-                      }`}
-                    >
-                      {d.weekday}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="flex flex-1 items-center overflow-x-auto no-scrollbar py-0.5">
+              <SlidingPillTabs
+                ariaLabel="Select travel date"
+                size="date"
+                pillTone="blue"
+                className="gap-2 sm:gap-[10px]"
+                value={String(selectedDate)}
+                onChange={(val) => setSelectedDate(Number(val))}
+                options={SEARCH_DATES.map((d) => {
+                  const isSelected = d.day === selectedDate;
+                  return {
+                    value: String(d.day),
+                    label: (
+                      <span className="flex flex-col items-center gap-0.5">
+                        <span className="text-[18px] font-medium leading-none">{d.day}</span>
+                        <span
+                          className={`text-[13px] font-medium ${
+                            isSelected ? "text-[#0072ed]" : "text-[#8b8b8b]"
+                          }`}
+                        >
+                          {d.weekday}
+                        </span>
+                      </span>
+                    ),
+                  };
+                })}
+              />
             </div>
 
             <span className="-rotate-90 text-[16px] sm:text-[18px] font-medium text-[#2b2b2b] shrink-0 select-none">
@@ -656,7 +647,12 @@ export function TrainSearchResultsClient() {
                   className="flex flex-col gap-4 rounded-[24px] bg-white p-5 sm:p-6"
                 >
                   <h3 className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em] text-[#2b2b2b]">
-                    {train.name}
+                    <Link
+                      href={`/trains/${train.id}?date=${selectedDate}&from=${encodeURIComponent(fromStation)}&to=${encodeURIComponent(toStation)}`}
+                      className="hover:text-[#0072ed] transition-colors"
+                    >
+                      {train.name}
+                    </Link>
                   </h3>
 
                   <div className="flex flex-col gap-1">
@@ -701,11 +697,10 @@ export function TrainSearchResultsClient() {
                   {/* Ticket Classes Row */}
                   <div className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto no-scrollbar pb-0.5">
                     {train.classes.map((cls) => (
-                      <button
+                      <Link
                         key={cls.code}
-                        type="button"
-                        onClick={() => handleBookClass(train, cls)}
-                        className="flex min-w-[134px] shrink-0 flex-col items-start justify-center gap-2.5 rounded-[13px] border border-[#2fc21a] bg-[#f0ffee] p-3 text-left transition-transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                        href={`/trains/${train.id}?class=${cls.code}&date=${selectedDate}&from=${encodeURIComponent(fromStation)}&to=${encodeURIComponent(toStation)}`}
+                        className="flex min-w-[134px] shrink-0 flex-col items-start justify-center gap-2.5 rounded-[13px] border border-[#2fc21a] bg-[#f0ffee] p-3 text-left transition-transform hover:scale-[1.02] active:scale-[0.98]"
                       >
                         <div className="flex w-full items-center justify-between gap-4 text-[#2b2b2b]">
                           <span className="text-[14px] font-medium">{cls.code}</span>
@@ -717,7 +712,7 @@ export function TrainSearchResultsClient() {
                         <span className="inline-flex items-center justify-center rounded-[29px] bg-[#125e071a] px-2.5 py-1 text-[14px] font-medium text-[#125e07]">
                           {cls.status}
                         </span>
-                      </button>
+                      </Link>
                     ))}
                   </div>
                 </article>
@@ -759,8 +754,6 @@ export function TrainSearchResultsClient() {
           onReset={resetFilters}
         />
       </dialog>
-
-      <BookingModal draft={bookingDraft} onClose={() => setBookingDraft(null)} />
     </div>
   );
 }

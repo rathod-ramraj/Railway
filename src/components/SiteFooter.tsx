@@ -22,6 +22,42 @@ export function SiteFooter() {
         return "/flights";
       case "Hotels":
         return "/hotels";
+      case "Ferry":
+        return "/bus";
+      case "E-Catering":
+        return "/services/order-food";
+      case "E-Ticketing":
+        return "/trains/search";
+      case "Retiring Rooms":
+        return "/services";
+      case "Lounge":
+        return "/services/station-status";
+      case "Tour Packages":
+        return "/recommended-destinations";
+      case "Popular Routes":
+        return "/popular-routes";
+      case "Offers":
+      case "MakeMyTrip":
+      case "MP Tourism":
+      case "Best Western Hotels":
+      case "KTDC":
+        return "/offers";
+      case "About Us":
+        return "/about";
+      case "Contact Us":
+        return "/contact";
+      case "Help & Support":
+        return "/help";
+      case "Customer Reviews":
+        return "/reviews";
+      case "Travel Agents":
+        return "/admin";
+      case "FAQs":
+        return "/faqs";
+      case "Privacy Policy":
+        return "/privacy-policy";
+      case "Term & Conditions":
+        return "/terms";
       case "Delhi":
         return "/trains/search?to=New+Delhi+(NDLS)";
       case "Mumbai":
@@ -31,7 +67,11 @@ export function SiteFooter() {
       case "Kolkata":
         return "/trains/search?to=Howrah+(HWH)";
       case "Goa":
-        return "/trains/search?to=Goa+(MAO)";
+        return "/hotels/search?city=Goa";
+      case "Bangalore":
+      case "Amritsar":
+      case "Agra":
+        return "/recommended-destinations";
       default:
         return "/trains/search";
     }

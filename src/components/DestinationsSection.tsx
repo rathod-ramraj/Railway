@@ -24,9 +24,9 @@ export function DestinationsSection({
       return `/trains/search?to=${encodeURIComponent(item.stationValue)}`;
     }
     if (mode === "flights") {
-      return `/flights?to=${encodeURIComponent(item.stationValue)}`;
+      return `/flights/search?to=${encodeURIComponent(item.stationValue)}`;
     }
-    return `/hotels?city=${encodeURIComponent(item.stationValue)}`;
+    return `/hotels/search?city=${encodeURIComponent(item.stationValue)}`;
   };
 
   return (

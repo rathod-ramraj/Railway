@@ -1,14 +1,18 @@
-"use client";
+import Link from "next/link";
+import { TRAIN_QUICK_SERVICES } from "@/data/travelData";
 
-import { useState } from "react";
-import { TRAIN_QUICK_SERVICES, type QuickServiceItem } from "@/data/travelData";
-import { ServiceLookupModal } from "./ServiceDialogs";
+const SERVICE_ROUTES: Record<string, string> = {
+  "running-status": "/services/running-status",
+  "pnr-status": "/pnr-status",
+  "metro-ticket": "/services/metro-ticket",
+  "order-food": "/services/order-food",
+  "train-by-name": "/services/trains-between-stations",
+  "seat-availability": "/services/seat-availability",
+  tatkal: "/services/tatkal",
+  "station-status": "/services/station-status",
+};
 
 export function TrainQuickServices() {
-  const [selectedService, setSelectedService] = useState<QuickServiceItem | null>(
-    null
-  );
-
   return (
     <section
       aria-label="Railway quick services"
@@ -23,10 +27,9 @@ export function TrainQuickServices() {
                 className="hidden xl:block h-[68px] w-px bg-[#ececec] shrink-0"
               />
             )}
-            <button
-              type="button"
-              onClick={() => setSelectedService(service)}
-              className="group flex w-full flex-col items-center justify-center gap-3.5 sm:gap-5 rounded-[24px] px-3 py-4 sm:px-4 sm:py-5 text-center transition-colors hover:bg-[#f6f9fe] cursor-pointer"
+            <Link
+              href={SERVICE_ROUTES[service.id] || "/services"}
+              className="group flex w-full flex-col items-center justify-center gap-3.5 sm:gap-5 rounded-[24px] px-3 py-4 sm:px-4 sm:py-5 text-center transition-colors hover:bg-[#f6f9fe]"
             >
               <span className="flex h-[52px] w-[52px] sm:h-[58px] sm:w-[58px] items-center justify-center rounded-full bg-[#f0f7fe] transition-transform group-hover:scale-105">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,15 +47,10 @@ export function TrainQuickServices() {
                   </span>
                 ))}
               </span>
-            </button>
+            </Link>
           </div>
         ))}
       </div>
-
-      <ServiceLookupModal
-        service={selectedService}
-        onClose={() => setSelectedService(null)}
-      />
     </section>
   );
 }

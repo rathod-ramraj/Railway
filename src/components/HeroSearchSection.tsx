@@ -13,7 +13,6 @@ import {
 import { ModeTabs } from "./ModeTabs";
 import { SiteHeader } from "./SiteHeader";
 import { SlidingPillTabs } from "./SlidingPillTabs";
-import { BookingModal, type BookingDraft } from "./ServiceDialogs";
 
 interface HeroSearchSectionProps {
   mode: TravelMode;
@@ -81,7 +80,6 @@ export function HeroSearchSection({ mode }: HeroSearchSectionProps) {
   const [rooms, setRooms] = useState(1);
   const [guests, setGuests] = useState(2);
   const [activeDropdown, setActiveDropdown] = useState<"from" | "to" | null>(null);
-  const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
 
   const depInputRef = useRef<HTMLInputElement>(null);
   const retInputRef = useRef<HTMLInputElement>(null);
@@ -136,31 +134,38 @@ export function HeroSearchSection({ mode }: HeroSearchSectionProps) {
     }
 
     if (mode === "flights") {
-      setBookingDraft({
-        title: `${fromValue} -> ${toValue}`,
-        subtitle: `${tripType === "oneway" ? "One Way" : "Round Trip"} • ${cabinClass} • ${formatDisplayDate(departureDate)}`,
-        price: cabinClass === "Business" ? 14850 : cabinClass === "Premium Economy" ? 8490 : 4920,
-        badgeText: "IRCTC Air Partner Fare",
+      const params = new URLSearchParams({
+        from: fromValue,
+        to: toValue,
+        dep: formatDisplayDate(departureDate),
+        ret: tripType === "roundtrip" ? formatDisplayDate(returnDate) : "",
+        trip: tripType,
+        cabin: cabinClass,
+        travellers: String(travellers),
       });
+      router.push(`/flights/search?${params.toString()}`);
       return;
     }
 
     if (mode === "bus") {
-      setBookingDraft({
-        title: `${fromValue} -> ${toValue}`,
-        subtitle: `AC Sleeper Coach • ${formatDisplayDate(departureDate)} • ${travellers} Seat(s)`,
-        price: 780,
-        badgeText: "IRCTC Bus Assured",
+      const params = new URLSearchParams({
+        from: fromValue,
+        to: toValue,
+        date: formatDisplayDate(departureDate),
+        travellers: String(travellers),
       });
+      router.push(`/bus/search?${params.toString()}`);
       return;
     }
 
-    setBookingDraft({
-      title: `Top Stays in ${fromValue}`,
-      subtitle: `${formatDisplayDate(departureDate)} – ${formatDisplayDate(returnDate)} • ${rooms} Room, ${guests} Guests`,
-      price: 3647,
-      badgeText: "Best Price Guarantee",
+    const params = new URLSearchParams({
+      city: fromValue,
+      checkin: departureDate,
+      checkout: returnDate,
+      rooms: String(rooms),
+      guests: String(guests),
     });
+    router.push(`/hotels/search?${params.toString()}`);
   };
 
   const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -612,8 +617,6 @@ export function HeroSearchSection({ mode }: HeroSearchSectionProps) {
           </form>
         </div>
       </div>
-
-      <BookingModal draft={bookingDraft} onClose={() => setBookingDraft(null)} />
     </section>
   );
 }

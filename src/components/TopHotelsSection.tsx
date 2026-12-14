@@ -1,21 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { TOP_HOTELS_DUBAI, type HotelItem } from "@/data/travelData";
-import { BookingModal, type BookingDraft } from "./ServiceDialogs";
+import Link from "next/link";
+import { TOP_HOTELS_DUBAI } from "@/data/travelData";
 
 export function TopHotelsSection() {
   const [expanded, setExpanded] = useState(false);
-  const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
-
-  const openHotelBooking = (hotel: HotelItem) => {
-    setBookingDraft({
-      title: hotel.name,
-      subtitle: `${hotel.address} • ${hotel.rating} ${hotel.ratingLabel}`,
-      price: hotel.price,
-      badgeText: "Best Price Guarantee",
-    });
-  };
 
   return (
     <section className="mx-auto w-full max-w-[1728px] px-4 sm:px-8 md:px-12 lg:px-14 xl:px-[58px] flex flex-col gap-6 sm:gap-[34px]">
@@ -46,11 +36,10 @@ export function TopHotelsSection() {
         }
       >
         {TOP_HOTELS_DUBAI.map((hotel) => (
-          <button
+          <Link
             key={hotel.id}
-            type="button"
-            onClick={() => openHotelBooking(hotel)}
-            className={`group flex flex-col rounded-[28px] sm:rounded-[32px] bg-white text-left overflow-hidden transition-transform hover:-translate-y-1 cursor-pointer ${
+            href={`/hotels/${hotel.id}`}
+            className={`group flex flex-col rounded-[28px] sm:rounded-[32px] bg-white text-left overflow-hidden transition-transform hover:-translate-y-1 ${
               expanded ? "w-full" : "w-[310px] sm:w-[380px] lg:w-[424px] shrink-0 snap-start"
             }`}
           >
@@ -106,11 +95,9 @@ export function TopHotelsSection() {
                 </p>
               </div>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
-
-      <BookingModal draft={bookingDraft} onClose={() => setBookingDraft(null)} />
     </section>
   );
 }

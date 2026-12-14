@@ -2,71 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  MODE_TABS,
-  NAV_LINKS,
-  TRAIN_QUICK_SERVICES,
-  type QuickServiceItem,
-  type TravelMode,
-} from "@/data/travelData";
+import { MODE_TABS, NAV_LINKS, type TravelMode } from "@/data/travelData";
+import { logoutDemoUser, usePlatformStore } from "@/lib/platformStore";
 import { ModeTabs } from "./ModeTabs";
-import { AuthModal, ServiceLookupModal } from "./ServiceDialogs";
 
 interface SiteHeaderProps {
   variant?: "hero" | "results";
   activeMode?: TravelMode;
 }
 
-const NAV_SERVICE_MAP: Record<string, QuickServiceItem> = {
-  meal: TRAIN_QUICK_SERVICES[3],
-  ewallet: {
-    id: "ewallet",
-    lines: ["IRCTC", "E-Wallet"],
-    label: "IRCTC E-Wallet",
-    icon: "/icons/services/pnr-status.svg",
-    iconWidth: 32,
-    iconHeight: 32,
-    description: "Zero payment gateway charges with instant Tatkal checkout balance.",
-    inputLabel: "Registered Mobile or Wallet ID",
-    inputPlaceholder: "e.g. 98XXXXXXXX",
-    sampleOutput: "E-Wallet Balance: ₹4,250.00 — Auto-pay ready for Tatkal & Train tickets.",
-  },
-  alerts: {
-    id: "alerts",
-    lines: ["Travel", "Alerts"],
-    label: "Train & Travel Alerts",
-    icon: "/icons/services/running-status.svg",
-    iconWidth: 32,
-    iconHeight: 32,
-    description: "Real-time diversion, reschedule, and platform change advisories.",
-    inputLabel: "Route or Train Number",
-    inputPlaceholder: "e.g. 20495 or Mumbai - Delhi",
-    sampleOutput: "No weather or track disruptions reported on Western & Northern corridors today.",
-  },
-  services: TRAIN_QUICK_SERVICES[0],
-  contact: {
-    id: "contact",
-    lines: ["Contact", "IRCTC"],
-    label: "24×7 IRCTC Support",
-    icon: "/icons/benefits/support-24x7.svg",
-    iconWidth: 24,
-    iconHeight: 24,
-    description: "Helpline 14646 / 139 • Query PNR refunds, TDR filing, or e-ticket support.",
-    inputLabel: "Booking Reference / Query",
-    inputPlaceholder: "Describe your issue or enter PNR",
-    sampleOutput: "Support Ticket #IR-99412 logged. Average callback wait: under 3 minutes.",
-  },
+const NAV_ROUTE_MAP: Record<(typeof NAV_LINKS)[number]["id"], string> = {
+  meal: "/services/order-food",
+  ewallet: "/profile?tab=wallet",
+  alerts: "/notifications",
+  services: "/services",
+  contact: "/contact",
 };
 
 export function SiteHeader({
   variant = "hero",
   activeMode = "trains",
 }: SiteHeaderProps) {
-  const [authOpen, setAuthOpen] = useState(false);
-  const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
-  const [activeNavService, setActiveNavService] = useState<QuickServiceItem | null>(
-    null
-  );
+  const { store } = usePlatformStore();
+  const loggedInUser = store.user?.username || null;
+  const unreadAlerts = store.notifications.filter((n) => !n.read).length;
+
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLDialogElement>(null);
 
@@ -93,7 +54,7 @@ export function SiteHeader({
 
   return (
     <>
-      <header className="relative z-20 w-full">
+      <header className="relative z-40 w-full">
         <div
           className={`mx-auto flex items-center justify-between gap-4 ${
             isHero
@@ -123,7 +84,7 @@ export function SiteHeader({
             )}
           </div>
 
-          {/* Right: Desktop Nav + Login/Register */}
+          {/* Right: Desktop Nav + Login/Register or Account Menu */}
           <div className="hidden lg:flex items-center gap-6 xl:gap-[30px] shrink-0">
             <nav aria-label="Primary">
               <ul
@@ -133,46 +94,116 @@ export function SiteHeader({
               >
                 {NAV_LINKS.map((item) => (
                   <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => setActiveNavService(NAV_SERVICE_MAP[item.id])}
-                      className={`cursor-pointer uppercase transition-opacity hover:opacity-75 py-1.5 ${
+                    <Link
+                      href={NAV_ROUTE_MAP[item.id]}
+                      className={`inline-flex items-center gap-1 uppercase transition-opacity hover:opacity-75 py-1.5 ${
                         isHero ? "text-white" : "text-black"
                       }`}
                     >
-                      {item.label}
-                    </button>
+                      <span>{item.label}</span>
+                      {item.id === "alerts" && unreadAlerts > 0 && (
+                        <span
+                          aria-label={`${unreadAlerts} unread`}
+                          className="inline-block h-1.5 w-1.5 rounded-full bg-[#0072ed]"
+                        />
+                      )}
+                    </Link>
                   </li>
                 ))}
               </ul>
             </nav>
 
-            <button
-              type="button"
-              onClick={() => setAuthOpen(true)}
-              className={`cursor-pointer rounded-[44px] border px-5 py-2.5 text-[14px] font-medium tracking-[-0.03em] uppercase whitespace-nowrap transition-colors ${
-                isHero
-                  ? "border-white text-white hover:bg-white hover:text-black"
-                  : "border-black text-black hover:bg-black hover:text-white"
-              }`}
-            >
-              {loggedInUser ? `Hi, ${loggedInUser}` : "Login/register"}
-            </button>
+            {!loggedInUser ? (
+              <Link
+                href="/login"
+                className={`inline-flex items-center justify-center rounded-[44px] border px-5 py-2.5 text-[14px] font-medium tracking-[-0.03em] uppercase whitespace-nowrap transition-colors ${
+                  isHero
+                    ? "border-white text-white hover:bg-white hover:text-black"
+                    : "border-black text-black hover:bg-black hover:text-white"
+                }`}
+              >
+                Login/register
+              </Link>
+            ) : (
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-expanded={accountMenuOpen}
+                  onClick={() => setAccountMenuOpen((v) => !v)}
+                  className={`cursor-pointer rounded-[44px] border px-5 py-2.5 text-[14px] font-medium tracking-[-0.03em] uppercase whitespace-nowrap transition-colors ${
+                    isHero
+                      ? "border-white text-white hover:bg-white hover:text-black"
+                      : "border-black text-black hover:bg-black hover:text-white"
+                  }`}
+                >
+                  Hi, {loggedInUser}
+                </button>
+
+                {accountMenuOpen && (
+                  <div className="absolute right-0 top-full z-50 mt-2 w-52 rounded-[20px] border border-[#ececec] bg-white p-2 text-[#171717] shadow-2xl">
+                    <Link
+                      href="/profile"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-sm font-medium hover:bg-[#f4f4f7]"
+                    >
+                      My Profile & Wallet
+                    </Link>
+                    <Link
+                      href="/my-bookings"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-sm font-medium hover:bg-[#f4f4f7]"
+                    >
+                      My Bookings
+                    </Link>
+                    <Link
+                      href="/pnr-status"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-sm font-medium hover:bg-[#f4f4f7]"
+                    >
+                      PNR Status
+                    </Link>
+                    <Link
+                      href="/notifications"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-sm font-medium hover:bg-[#f4f4f7]"
+                    >
+                      Notifications {unreadAlerts > 0 ? `(${unreadAlerts})` : ""}
+                    </Link>
+                    <Link
+                      href="/admin"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-sm font-medium text-[#0072ed] hover:bg-[#f0f7fe]"
+                    >
+                      Admin Dashboard
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logoutDemoUser();
+                        setAccountMenuOpen(false);
+                      }}
+                      className="mt-1 w-full rounded-xl px-3.5 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 cursor-pointer"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Mobile / Tablet Menu Button */}
           <div className="flex lg:hidden items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setAuthOpen(true)}
-              className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-medium uppercase tracking-tight whitespace-nowrap ${
+            <Link
+              href={loggedInUser ? "/profile" : "/login"}
+              className={`inline-flex items-center justify-center rounded-full border px-3.5 py-2 text-xs font-medium uppercase tracking-tight whitespace-nowrap ${
                 isHero
                   ? "border-white/90 text-white bg-black/20 backdrop-blur-xs"
                   : "border-black text-black"
               }`}
             >
               {loggedInUser ? loggedInUser : "Login"}
-            </button>
+            </Link>
             <button
               type="button"
               aria-label="Open navigation menu"
@@ -279,51 +310,62 @@ export function SiteHeader({
 
             <div className="mt-6">
               <p className="text-xs font-medium uppercase tracking-wider text-[#8b8b8b] mb-2">
-                IRCTC Services
+                IRCTC Services & Account
               </p>
               <ul className="flex flex-col gap-1">
                 {NAV_LINKS.map((item) => (
                   <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDrawerOpen(false);
-                        setActiveNavService(NAV_SERVICE_MAP[item.id]);
-                      }}
-                      className="w-full text-left rounded-2xl px-4 py-3 text-base font-medium text-[#2b2b2b] hover:bg-[#f4f4f7] cursor-pointer"
+                    <Link
+                      href={NAV_ROUTE_MAP[item.id]}
+                      onClick={() => setDrawerOpen(false)}
+                      className="block w-full text-left rounded-2xl px-4 py-2.5 text-base font-medium text-[#2b2b2b] hover:bg-[#f4f4f7]"
                     >
                       {item.label}
-                    </button>
+                    </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href="/my-bookings"
+                    onClick={() => setDrawerOpen(false)}
+                    className="block rounded-2xl px-4 py-2.5 text-base font-medium text-[#2b2b2b] hover:bg-[#f4f4f7]"
+                  >
+                    My Bookings
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/pnr-status"
+                    onClick={() => setDrawerOpen(false)}
+                    className="block rounded-2xl px-4 py-2.5 text-base font-medium text-[#2b2b2b] hover:bg-[#f4f4f7]"
+                  >
+                    PNR Status
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/admin"
+                    onClick={() => setDrawerOpen(false)}
+                    className="block rounded-2xl px-4 py-2.5 text-base font-medium text-[#0072ed] hover:bg-[#f0f7fe]"
+                  >
+                    Admin Dashboard
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>
 
           <div className="pt-5 border-t border-[#ececec]">
-            <button
-              type="button"
-              onClick={() => {
-                setDrawerOpen(false);
-                setAuthOpen(true);
-              }}
-              className="w-full h-12 rounded-full bg-[#0072ed] text-white font-medium text-sm uppercase tracking-wide pill-gloss-shadow cursor-pointer"
+            <Link
+              href={loggedInUser ? "/profile" : "/login"}
+              onClick={() => setDrawerOpen(false)}
+              className="flex items-center justify-center w-full h-12 rounded-full bg-[#0072ed] text-white font-medium text-sm uppercase tracking-wide pill-gloss-shadow"
             >
-              {loggedInUser ? `Signed in as ${loggedInUser}` : "Login / Register"}
-            </button>
+              {loggedInUser ? `Profile (${loggedInUser})` : "Login / Register"}
+            </Link>
           </div>
         </div>
       </dialog>
-
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onAuthenticated={(u) => setLoggedInUser(u)}
-      />
-      <ServiceLookupModal
-        service={activeNavService}
-        onClose={() => setActiveNavService(null)}
-      />
     </>
   );
 }
