@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif-display: var(--font-playfair), Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+  --page-bg: #f6f6f6;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f7;
+  --footer-bg: #ececec;
+  --text-primary: #171717;
+  --text-body: #2b2b2b;
+  --text-muted: #8b8b8b;
+  --brand-blue: #0072ed;
+  --brand-orange: #fd962f;
+  --mint-bg: #d5ffcf;
+  --mint-text: #125e07;
+  --card-green-bg: #f0ffee;
+  --card-green-border: #2fc21a;
+}
+
+html,
+body {
+  background-color: var(--page-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Prevent scroll chaining behind modal dialogs (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+/* Native drawer dialog reset & horizontal scroll-snap */
+dialog.nav-drawer {
+  --drawer-width: min(21rem, 84dvw);
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+dialog.nav-drawer::backdrop {
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+/* Hide scrollbars cleanly where horizontal swipe tracks are intentional */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Figma inner top-left highlight shadow for primary CTA & active pills */
+.pill-gloss-shadow {
+  box-shadow: inset 4px 6px 10.8px 0px rgba(255, 255, 255, 0.4);
+}
+
+.pill-gloss-shadow-strong {
+  box-shadow: inset 4px 4px 9.4px 0px rgba(255, 255, 255, 0.5);
+}
+
+/* Elevated quick service strip shadow from Figma */
+.service-bar-shadow {
+  box-shadow:
+    1px 2px 3px 0px rgba(0, 0, 0, 0.02),
+    6px 9px 5.5px 0px rgba(0, 0, 0, 0.02),
+    13px 20px 7px 0px rgba(0, 0, 0, 0.01);
+}
+
+/* Native accordion details animation when supported */
+details.filter-accordion::details-content {
+  overflow: clip;
+  contain: layout;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  details.filter-accordion::details-content {
+    interpolate-size: allow-keywords;
+  }
+
+  details.filter-accordion:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details.filter-accordion::details-content {
+      transition: block-size 0.24s ease, content-visibility 0.24s ease;
+      transition-behavior: allow-discrete;
+    }
+  }
+}
+
+/* Accessible skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: #000000;
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  outline: 3px solid #0072ed;
+  outline-offset: 2px;
+}
+
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #0072ed;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
